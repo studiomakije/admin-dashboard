@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase';
 import {
   Users,
   Search,
@@ -24,6 +25,31 @@ export const CustomersView: React.FC<CustomersViewProps> = ({ bookings = [] }) =
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'blocked'>('all');
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
+  const [dbCustomers, setDbCustomers] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchCustomers = async () => {
+      const { data } = await supabase
+        .from('customer_profiles')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (data) setDbCustomers(data);
+    };
+    fetchCustomers();
+
+    const ch = supabase
+      .channel('admin-customers-stream')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'customer_profiles' },
+        () => fetchCustomers()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, []);
 
   const [, setMockCustomers] = useState<Customer[]>([
     {
@@ -89,6 +115,22 @@ export const CustomersView: React.FC<CustomersViewProps> = ({ bookings = [] }) =
   ]);
 
   const customersMap = new Map<string, Customer>();
+  dbCustomers.forEach((c) => {
+    const key = c.phone || c.email || c.full_name || c.id;
+    customersMap.set(key, {
+      id: c.id,
+      full_name: c.full_name || 'Customer',
+      email: c.email || '',
+      phone: c.phone || '',
+      avatar_url: c.avatar_url || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100',
+      total_bookings: 0,
+      total_spend_rupees: 0,
+      status: blockedIds.includes(key) ? 'blocked' : 'active',
+      created_at: c.created_at || new Date().toISOString(),
+      last_booking_date: '—',
+    });
+  });
+
   bookings.forEach((b) => {
     const key = b.customer_phone || b.customer_name || b.id;
     const existing = customersMap.get(key);
