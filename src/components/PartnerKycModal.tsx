@@ -214,7 +214,9 @@ https://makijestudio.com`;
                   </div>
                 </div>
 
-                {application.work_url && (
+                {application.work_url &&
+                  application.work_url.startsWith('http') &&
+                  application.work_url !== 'https://drive.google.com/drive/folders/' && (
                   <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs">
                     <span className="text-slate-400">Work / Portfolio:</span>
                     <a
