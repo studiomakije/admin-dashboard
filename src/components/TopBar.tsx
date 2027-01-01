@@ -229,7 +229,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setShowSearchModal(false);
                 if (e.key === 'Enter' && searchQuery.trim()) {
-                  onSelectTab('bookings');
+                  setActiveTab('bookings');
                   setShowSearchModal(false);
                 }
               }}
@@ -248,7 +248,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <button
                     key={t.id}
                     onClick={() => {
-                      onSelectTab(t.id);
+                      setActiveTab(t.id);
                       setShowSearchModal(false);
                     }}
                     className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 hover:text-[#15803D] font-semibold cursor-pointer"
