@@ -223,8 +223,9 @@ export function App() {
     try {
       const { data, error } = await supabase
         .from('bookings')
-        .select('*, customer_profiles(full_name, phone, email), booking_financials(*)')
-        .order('created_at', { ascending: false });
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(50);
 
       if (error) {
         console.error('[Admin Web] partner_applications fetch error:', error);
@@ -253,7 +254,8 @@ export function App() {
     try {
       const { data, error } = await supabase
         .from('partner_profiles')
-        .select('*');
+        .select('*')
+        .limit(100);
 
       if (error) {
         console.error('[Admin Web] partner_applications fetch error:', error);
@@ -297,7 +299,8 @@ export function App() {
       const { data, error } = await supabase
         .from('partner_applications')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(100);
 
       if (error) {
         console.error('[Admin Web] partner_applications fetch error:', error);
